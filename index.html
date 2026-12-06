@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>CITY LIFE ONLINE</title>
+<style>
+:root{--bg:#0b1020;--fg:#fff;--ac:#ff7a1a;--pn:rgba(10,14,30,.82);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+canvas#g{position:fixed;inset:0;width:100%;height:100%;display:block}
+#menu,.panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(160deg,#0b1020,#1b2a55 60%,#ff7a1a55);z-index:10;padding:16px}
+.panel{display:none;z-index:11}
+h1{margin:0 0 8px;font-size:clamp(26px,7vw,48px);letter-spacing:3px;text-align:center}
+h1 span{color:var(--ac)}
+.btn{background:var(--pn);color:var(--fg);border:2px solid #ffffff33;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:700;min-width:240px;touch-action:manipulation}
+.btn.main{background:var(--ac);border-color:var(--ac);color:#111}
+.btn:active{transform:scale(.97)}
+#hud{position:fixed;inset:0;z-index:5;display:none;pointer-events:none}
+#hud button{pointer-events:auto;touch-action:manipulation}
+.hb{position:absolute;background:var(--pn);color:var(--fg);border:2px solid #ffffff44;border-radius:50%;width:58px;height:58px;font-size:11px;font-weight:700}
+#money{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top,0px));background:var(--pn);padding:6px 12px;border-radius:10px;font-weight:800}
+#clock{position:absolute;left:12px;top:calc(48px + env(safe-area-inset-top,0px));background:var(--pn);padding:4px 10px;border-radius:10px;font-size:13px}
+#mini{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top,0px));width:100px;height:100px;border-radius:10px;border:2px solid #ffffff55;background:#000a}
+#pause{right:12px;top:calc(120px + env(safe-area-inset-top,0px));width:44px;height:44px;font-size:18px}
+#bJump{right:18px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+#bRun{right:86px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+#bAct{right:18px;bottom:calc(92px + env(safe-area-inset-bottom,0px));width:76px;height:76px;background:var(--ac);color:#111;display:none}
+#bCam{right:86px;bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+#toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:var(--pn);padding:8px 16px;border-radius:10px;font-weight:700;opacity:0;transition:opacity .3s;text-align:center}
+#joy{position:absolute;width:100px;height:100px;border-radius:50%;border:2px solid #ffffff66;background:#ffffff18;display:none}
+#knob{position:absolute;left:30px;top:30px;width:40px;height:40px;border-radius:50%;background:#ffffffaa}
+#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff9}
+.vrx #cross{display:none}
+.vrd{display:none;position:absolute;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fffc}
+.vrx .vrd{display:block}
+.vrx #hud button,.vrx #mini,.vrx #joy{display:none!important}
+.sw{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:300px}
+.sw i{width:44px;height:44px;border-radius:50%;border:3px solid #fff4;touch-action:manipulation}
+#prev{width:80px;height:110px;border-radius:30px 30px 10px 10px;border:3px solid #fff5}
+label{display:flex;gap:10px;align-items:center;font-weight:700}
+input{font:inherit;touch-action:auto;user-select:text;-webkit-user-select:text}
+.in{background:var(--pn);color:var(--fg);border:2px solid #ffffff33;border-radius:12px;padding:10px 14px;font-size:16px;width:240px;text-align:center}
+.sb{width:46px!important;height:46px!important;font-size:18px;left:12px}
+#bChat{top:calc(84px + env(safe-area-inset-top,0px))}#bList{top:calc(138px + env(safe-area-inset-top,0px))}#bMic{top:calc(192px + env(safe-area-inset-top,0px));display:none}
+#bRob{right:154px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:76px;height:76px;background:#c0262d;display:none}
+#wanted{position:absolute;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);color:#ffd400;font-size:22px;font-weight:800;text-shadow:0 0 6px #000}
+#robwrap{position:absolute;left:50%;top:60%;width:200px;height:12px;margin-left:-100px;background:#0008;border-radius:6px;display:none}
+#robbar{height:100%;width:0;background:#c0262d;border-radius:6px}
+#chatlog{position:absolute;left:12px;bottom:calc(150px + env(safe-area-inset-bottom,0px));max-width:45%;font-size:12px;text-shadow:0 0 4px #000}
+#chatbox{position:absolute;left:66px;top:calc(84px + env(safe-area-inset-top,0px));display:none;gap:6px;pointer-events:auto}
+#chatbox input{width:150px;padding:8px;border-radius:8px;border:0}
+#plist{position:absolute;left:66px;top:calc(138px + env(safe-area-inset-top,0px));display:none;background:var(--pn);border-radius:10px;padding:8px;pointer-events:auto;font-size:13px;max-height:40%;overflow:auto}
+#room{text-transform:uppercase}
+#bVeh{right:154px;bottom:calc(92px + env(safe-area-inset-bottom,0px));width:76px;height:76px;background:#1e9e4a;display:none}
+#speed{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-weight:800;font-size:22px;text-shadow:0 0 6px #000;display:none}
+.vrx #speed{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="g"></canvas>
+
+<div id="menu">
+  <h1>CITY LIFE<br><span>ONLINE</span></h1>
+  <input class="in" id="nick" maxlength="16" placeholder="Seu nome" autocomplete="off">
+  <input class="in" id="room" maxlength="16" placeholder="Código de sala privada (opcional)" autocomplete="off">
+  <span id="netst" style="font-size:12px;opacity:.7"></span>
+  <button class="btn main" id="mPlay">JOGAR</button>
+  <button class="btn" id="mCreate">CRIAR SALA PRIVADA</button>
+  <button class="btn" id="mCus">PERSONALIZAR PERSONAGEM</button>
+  <button class="btn" id="mGar">GARAGEM</button>
+  <button class="btn" id="mSet">CONFIGURAÇÕES</button>
+  <button class="btn" id="mExit">SAIR</button>
+  <div style="opacity:.6;font-size:12px">Protótipo Etapa 1 · offline</div>
+</div>
+
+<div class="panel" id="pCus">
+  <h1 style="font-size:26px">PERSONAGEM</h1>
+  <div id="prev"></div>
+  <div class="sw" id="sw"></div>
+  <button class="btn" data-back>VOLTAR</button>
+</div>
+<div class="panel" id="pGar">
+  <h1 style="font-size:26px">GARAGEM</h1>
+  <div id="gmoney"></div><div>Cor do seu carro</div><div class="sw" id="gsw"></div><button class="btn" id="gUp"></button>
+  <button class="btn" data-back>VOLTAR</button>
+</div>
+<div class="panel" id="pSet">
+  <h1 style="font-size:26px">CONFIGURAÇÕES</h1>
+  <label><input type="checkbox" id="cVR"> Modo VR Box (tela dividida + giroscópio)</label>
+  <label><input type="checkbox" id="cHand"> Hand tracking pela câmera (experimental)</label>
+  <label><input type="checkbox" id="cVoice"> Chat de voz (microfone, opcional)</label>
+  <label>Sensibilidade <input type="range" id="cSens" min="1" max="10" value="5"></label>
+  <div style="max-width:300px;font-size:13px;opacity:.8;text-align:center">No modo VR: gire a cabeça para olhar e mantenha um toque na tela para andar.</div>
+  <button class="btn" data-back>VOLTAR</button>
+</div>
+
+<div id="hud">
+  <div id="money">$ 0</div>
+  <div id="clock">12:00</div>
+  <canvas id="mini" width="100" height="100"></canvas>
+  <button class="hb" id="pause">☰</button>
+  <button class="hb" id="bJump">PULAR</button>
+  <button class="hb" id="bRun">CORRER</button>
+  <button class="hb" id="bCam">1ª/3ª</button>
+  <button class="hb" id="bAct">USAR</button>
+  <div id="cross"></div>
+  <div class="vrd" style="left:25%"></div><div class="vrd" style="left:75%"></div>
+  <div id="joy"><div id="knob"></div></div>
+  <div id="wanted"></div><div id="robwrap"><div id="robbar"></div></div><div id="chatlog"></div>
+  <button class="hb" id="bRob">ASSALTAR</button>
+  <button class="hb sb" id="bChat">💬</button><button class="hb sb" id="bList">👥</button><button class="hb sb" id="bMic">🎤</button>
+  <div id="chatbox"><input id="chatIn" maxlength="120" placeholder="Mensagem"><button class="btn" id="chatSend" style="min-width:0;padding:6px 12px">OK</button></div>
+  <div id="plist"></div>
+  <button class="hb" id="bVeh">ENTRAR</button><div id="speed"></div>
+  <div id="toast"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+<script src="game.js"></script>
+<script src="handtracking.js"></script>
+<script src="crime.js"></script>
+<script src="online.js"></script>
+<script src="voice.js"></script>
+<script src="vehicles.js"></script>
+</body>
+</html>
